@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Pro - Web Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background: #f5f7fa;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 400px;
+            max-width: 90%;
+        }
+        
+        .logo {
+            font-size: 60px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .app-name {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2d3748;
+        }
+        
+        .language-toggle {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .lang-btn {
+            padding: 8px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            background: white;
+            color: #4a5568;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .lang-btn:hover {
+            border-color: #667eea;
+        }
+        
+        .lang-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            color: #4a5568;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .error-message {
+            color: #f56565;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .test-accounts {
+            margin-top: 30px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #718096;
+        }
+        
+        /* Main App Container */
+        .app-container {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+        }
+        
+        .app-container.active {
+            display: flex;
+        }
+        
+        /* Top Navigation */
+        .top-nav {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .nav-icon:hover {
+            background: #f7fafc;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 18px;
+            height: 18px;
+            background: #fc8181;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            border: 2px solid white;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            padding: 20px 0;
+        }
+        
+        .sidebar-item {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #4a5568;
+            font-weight: 600;
+        }
+        
+        .sidebar-item:hover {
+            background: #f7fafc;
+        }
+        
+        .sidebar-item.active {
+            background: #edf2f7;
+            color: #667eea;
+            border-right: 3px solid #667eea;
+        }
+        
+        .sidebar-icon {
+            font-size: 20px;
+        }
+        
+        /* Content Panel */
+        .content-panel {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            overflow: auto;
+            background: #fff;
+        }
+        
+        .content-panel.active {
+            display: flex;
+        }
+        
+        .panel-header {
+            padding: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .panel-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        
+        .btn-secondary {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+        
+        .panel-content {
+            flex: 1;
+            padding: 24px;
+            overflow: auto;
+        }
+        
+        /* Search Bar */
+        .search-bar {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            border: none;
+            background: none;
+            flex: 1;
+            font-size: 16px;
+            color: #2d3748;
+            outline: none;
+        }
+        
+        /* Filter Chips */
+        .filter-chips {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-chip {
+            padding: 8px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            background: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-chip:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+        
+        .filter-chip.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #cbd5e0;
+        }
+        
+        .contact-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .contact-info {
+            flex: 1;
+        }
+        
+        .contact-company {
+            color: #2d3748;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        
+        .contact-name {
+            font-weight: 400;
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .contact-meta {
+            color: #a0aec0;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .edited-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #edf2f7;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 24px;
+            color: #718096;
+        }
+        
+        .modal-close:hover {
+            background: #f7fafc;
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .activity-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .activity-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .activity-icon.call {
+            background: #e6fffa;
+        }
+        
+        .activity-icon.meeting {
+            background: #fef5e7;
+        }
+        
+        .activity-icon.email {
+            background: #e6f4ff;
+        }
+        
+        .activity-title {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 15px;
+            flex: 1;
+        }
+        
+        .activity-time {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+        
+        .activity-content {
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        
+        .activity-footer {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: #718096;
+        }
+        
+        /* Activity Type Selector */
+        .activity-types {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .activity-type-btn {
+            padding: 14px 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .activity-type-btn:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+        
+        .activity-type-btn.selected {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+        
+        .activity-type-icon {
+            font-size: 24px;
+        }
+        
+        .activity-type-label {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 13px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .sidebar.active {
+                width: 250px;
+            }
+            
+            .modal-content {
+                width: 100%;
+                max-width: 100%;
+                border-radius: 0;
+                max-height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="logo">📊</div>
+            <div class="app-name">CRM Pro</div>
+            
+            <div class="language-toggle">
+                <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+                <button class="lang-btn" onclick="setLanguage('ko')">한국어</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" data-i18n="email">Email</label>
+                <input type="email" class="form-input" id="loginEmail" placeholder="your@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" data-i18n="password">Password</label>
+                <input type="password" class="form-input" id="loginPassword" placeholder="••••••••">
+            </div>
+            
+            <button class="btn-primary" onclick="handleLogin()" id="loginBtn">
+                <span data-i18n="signIn">Sign In</span>
+            </button>
+            
+            <div class="error-message" id="loginError"></div>
+            
+            <div class="test-accounts">
+                <div style="font-weight: 600; margin-bottom: 8px;">Test Accounts:</div>
+                <div>👤 user@company.com</div>
+                <div>👨‍💼 supervisor@company.com</div>
+                <div>⚙️ admin@company.com</div>
+                <div style="margin-top: 8px;">Password: <strong>password123</strong></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div id="mainApp" class="app-container">
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <div class="nav-brand">
+                <span>📊</span>
+                <span>CRM Pro</span>
+            </div>
+            <div class="nav-actions">
+                <div class="nav-icon" onclick="showNotifications()">
+                    🔔
+                    <div class="notification-badge" id="notificationCount">3</div>
+                </div>
+                <div class="lang-btn" onclick="toggleLanguage()" style="cursor: pointer;">
+                    <span id="currentLang">EN</span>
+                </div>
+                <div class="nav-icon" onclick="handleLogout()">
+                    🚪
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-item active" onclick="showPanel('contacts')">
+                    <span class="sidebar-icon">👥</span>
+                    <span data-i18n="contacts">Contacts</span>
+                </div>
+                <div class="sidebar-item" onclick="showPanel('activities')">
+                    <span class="sidebar-icon">📋</span>
+                    <span data-i18n="activities">Activities</span>
+                </div>
+                <div class="sidebar-item" onclick="showPanel('search')">
+                    <span class="sidebar-icon">🔍</span>
+                    <span data-i18n="search">Search</span>
+                </div>
+            </div>
+            
+            <!-- Contacts Panel -->
+            <div id="contactsPanel" class="content-panel active">
+                <div class="panel-header">
+                    <h1 class="panel-title" data-i18n="contacts">Contacts</h1>
+                    <button class="btn-secondary" onclick="openAddContact()">
+                        + <span data-i18n="addContact">Add Contact</span>
+                    </button>
+                </div>
+                <div class="panel-content">
+                    <div class="search-bar">
+                        <span>🔍</span>
+                        <input type="text" class="search-input" placeholder="Search contacts..." data-i18n-placeholder="searchContacts" onkeyup="searchContacts(this.value)">
+                    </div>
+                    
+                    <div class="filter-chips">
+                        <div class="filter-chip active" onclick="filterContacts('all')" data-i18n="all">All</div>
+                        <div class="filter-chip" onclick="filterContacts('recent')" data-i18n="recent">Recent</div>
+                        <div class="filter-chip" onclick="filterContacts('favorites')" data-i18n="favorites">Favorites</div>
+                    </div>
+                    
+                    <div id="contactsList">
+                        <!-- Contacts will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Activities Panel -->
+            <div id="activitiesPanel" class="content-panel">
+                <div class="panel-header">
+                    <h1 class="panel-title" data-i18n="activities">Activities</h1>
+                    <button class="btn-secondary" onclick="openLogActivity()">
+                        + <span data-i18n="logActivity">Log Activity</span>
+                    </button>
+                </div>
+                <div class="panel-content">
+                    <div class="search-bar">
+                        <span>🔍</span>
+                        <input type="text" class="search-input" placeholder="Search activities..." onkeyup="searchActivities(this.value)">
+                    </div>
+                    
+                    <div class="filter-chips">
+                        <div class="filter-chip active" onclick="filterActivities('all')" data-i18n="all">All</div>
+                        <div class="filter-chip" onclick="filterActivities('calls')">Calls</div>
+                        <div class="filter-chip" onclick="filterActivities('meetings')" data-i18n="meeting">Meetings</div>
+                    </div>
+                    
+                    <div id="activitiesList">
+                        <!-- Activities will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Search Panel -->
+            <div id="searchPanel" class="content-panel">
+                <div class="panel-header">
+                    <h1 class="panel-title" data-i18n="search">Search</h1>
+                </div>
+                <div class="panel-content">
+                    <div class="search-bar" style="border: 2px solid #667eea;">
+                        <span>🔍</span>
+                        <input type="text" class="search-input" placeholder="Search everything..." autofocus>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <div style="font-size: 12px; font-weight: 700; color: #a0aec0; margin-bottom: 12px; text-transform: uppercase;">Recent Searches</div>
+                        <div class="filter-chips">
+                            <div class="filter-chip">John Smith</div>
+                            <div class="filter-chip">TechCorp</div>
+                            <div class="filter-chip">Last week</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Contact Modal -->
+    <div id="addContactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" data-i18n="newContact">New Contact</h2>
+                <div class="modal-close" onclick="closeModal('addContactModal')">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="name">Name *</label>
+                    <input type="text" class="form-input" id="contactName" placeholder="Enter name">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-i18n="phone">Phone *</label>
+                    <input type="tel" class="form-input" id="contactPhone" placeholder="555-123-4567">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-i18n="accountNumber">Customer Account Number</label>
+                    <input type="text" class="form-input" id="contactAccount" placeholder="e.g. CUST-12345">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-i18n="company">Company</label>
+                    <input type="text" class="form-input" id="contactCompany" placeholder="Company name">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-i18n="title">Title</label>
+                    <input type="text" class="form-input" id="contactTitle" placeholder="e.g. CEO, Manager">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-i18n="email">Email</label>
+                    <input type="email" class="form-input" id="contactEmail" placeholder="email@example.com">
+                </div>
+                
+                <button class="btn-primary" onclick="saveContact()">
+                    <span data-i18n="saveContact">Save Contact</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Log Activity Modal -->
+    <div id="logActivityModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" data-i18n="logActivity">Log Activity</h2>
+                <div class="modal-close" onclick="closeModal('logActivityModal')">×</div>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" data-i18n="activityType">Activity Type *</label>
+                <div class="activity-types">
+                    <div class="activity-type-btn selected" onclick="selectActivityType(this, 'call_in')">
+                        <div class="activity-type-icon">📞</div>
+                        <div class="activity-type-label" data-i18n="callIn">Call In</div>
+                    </div>
+                    <div class="activity-type-btn" onclick="selectActivityType(this, 'call_out')">
+                        <div class="activity-type-icon">📞</div>
+                        <div class="activity-type-label" data-i18n="callOut">Call Out</div>
+                    </div>
+                    <div class="activity-type-btn" onclick="selectActivityType(this, 'meeting')">
+                        <div class="activity-type-icon">📅</div>
+                        <div class="activity-type-label" data-i18n="meeting">Meeting</div>
+                    </div>
+                    <div class="activity-type-btn" onclick="selectActivityType(this, 'email')">
+                        <div class="activity-type-icon">✉️</div>
+                        <div class="activity-type-label" data-i18n="email">Email</div>
+                    </div>
+                    <div class="activity-type-btn" onclick="selectActivityType(this, 'message')">
+                        <div class="activity-type-icon">💬</div>
+                        <div class="activity-type-label" data-i18n="message">Message</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contact">Contact *</label>
+                    <select class="form-input" id="activityContact">
+                        <option value="">Select contact...</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" data-i18n="notes">Notes *</label>
+                    <textarea class="form-input" id="activityNotes" rows="4" placeholder="What did you discuss?"></textarea>
+                </div>
+                
+                <button class="btn-primary" onclick="saveActivity()">
+                    <span data-i18n="logActivity">Log Activity</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, onSnapshot, serverTimestamp, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase Configuration - REPLACE WITH YOUR CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyD0k4-cbDp6qbY2ts_eMMWHSwrOk8T_IDA",
+  authDomain: "crm-web-app-440a5.firebaseapp.com",
+  projectId: "crm-web-app-440a5",
+  storageBucket: "crm-web-app-440a5.firebasestorage.app",
+  messagingSenderId: "513429146374",
+  appId: "1:513429146374:web:7071c9c99b885b890e6c87",
+  measurementId: "G-6F5NBGXPLR"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Make available globally
+        window.auth = auth;
+        window.db = db;
+        window.firebaseModules = {
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged,
+            collection,
+            addDoc,
+            getDocs,
+            query,
+            where,
+            orderBy,
+            onSnapshot,
+            serverTimestamp,
+            doc,
+            getDoc
+        };
+
+        console.log('Firebase initialized');
+    </script>
+
+    <script>
+        // Translations
+        const translations = {
+            en: {
+                email: "Email",
+                password: "Password",
+                signIn: "Sign In",
+                contacts: "Contacts",
+                activities: "Activities",
+                search: "Search",
+                addContact: "Add Contact",
+                logActivity: "Log Activity",
+                newContact: "New Contact",
+                name: "Name",
+                phone: "Phone",
+                accountNumber: "Customer Account Number",
+                company: "Company",
+                title: "Title",
+                saveContact: "Save Contact",
+                activityType: "Activity Type",
+                callIn: "Call In",
+                callOut: "Call Out",
+                meeting: "Meeting",
+                message: "Message",
+                contact: "Contact",
+                notes: "Notes",
+                all: "All",
+                recent: "Recent",
+                favorites: "Favorites",
+                searchContacts: "Search contacts..."
+            },
+            ko: {
+                email: "이메일",
+                password: "비밀번호",
+                signIn: "로그인",
+                contacts: "연락처",
+                activities: "활동",
+                search: "검색",
+                addContact: "연락처 추가",
+                logActivity: "활동 기록",
+                newContact: "새 연락처",
+                name: "이름",
+                phone: "전화번호",
+                accountNumber: "고객 계정 번호",
+                company: "회사",
+                title: "직함",
+                email: "이메일",
+                saveContact: "연락처 저장",
+                activityType: "활동 유형",
+                callIn: "수신 통화",
+                callOut: "발신 통화",
+                meeting: "회의",
+                message: "메시지",
+                contact: "연락처",
+                notes: "메모",
+                all: "전체",
+                recent: "최근",
+                favorites: "즐겨찾기",
+                searchContacts: "연락처 검색..."
+            }
+        };
+
+        let currentLanguage = 'en';
+        let currentUser = null;
+        let currentUserData = null;
+        let allContacts = [];
+        let allActivities = [];
+        let selectedActivityType = 'call_in';
+
+        // Language Functions
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('currentLang').textContent = lang === 'en' ? 'EN' : '한국어';
+            updateTranslations();
+        }
+
+        function toggleLanguage() {
+            const newLang = currentLanguage === 'en' ? 'ko' : 'en';
+            currentLanguage = newLang;
+            document.getElementById('currentLang').textContent = newLang === 'en' ? 'EN' : '한국어';
+            updateTranslations();
+        }
+
+        function updateTranslations() {
+            const t = translations[currentLanguage];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) el.textContent = t[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (t[key]) el.placeholder = t[key];
+            });
+        }
+
+        // Auth Functions
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            const btnEl = document.getElementById('loginBtn');
+
+            errorEl.textContent = '';
+            btnEl.disabled = true;
+            btnEl.textContent = 'Signing in...';
+
+            try {
+                const userCredential = await window.firebaseModules.signInWithEmailAndPassword(window.auth, email, password);
+                currentUser = userCredential.user;
+                
+                // Load user data
+                const userDoc = await window.firebaseModules.getDoc(window.firebaseModules.doc(window.db, 'users', currentUser.uid));
+                currentUserData = userDoc.data();
+                
+                // Show main app
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').classList.add('active');
+                
+                // Load data
+                loadContacts();
+                loadActivities();
+            } catch (error) {
+                errorEl.textContent = error.message;
+            } finally {
+                btnEl.disabled = false;
+                btnEl.querySelector('[data-i18n]').textContent = translations[currentLanguage].signIn;
+            }
+        }
+
+        function handleLogout() {
+            window.firebaseModules.signOut(window.auth);
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainApp').classList.remove('active');
+            currentUser = null;
+            currentUserData = null;
+        }
+
+        // Navigation
+        function showPanel(panel) {
+            document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            
+            document.getElementById(panel + 'Panel').classList.add('active');
+            event.target.closest('.sidebar-item').classList.add('active');
+        }
+
+        // Load Contacts
+        async function loadContacts() {
+            const contactsList = document.getElementById('contactsList');
+            contactsList.innerHTML = '<div style="text-align: center; padding: 20px;">Loading...</div>';
+
+            try {
+                const q = window.firebaseModules.query(
+                    window.firebaseModules.collection(window.db, 'contacts'),
+                    window.firebaseModules.where('team_id', '==', currentUserData.team_id),
+                    window.firebaseModules.orderBy('updated_at', 'desc')
+                );
+
+                window.firebaseModules.onSnapshot(q, (snapshot) => {
+                    allContacts = [];
+                    snapshot.forEach(doc => {
+                        allContacts.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderContacts(allContacts);
+                });
+            } catch (error) {
+                contactsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #f56565;">Error loading contacts: ' + error.message + '</div>';
+            }
+        }
+
+        function renderContacts(contacts) {
+            const contactsList = document.getElementById('contactsList');
+            
+            if (contacts.length === 0) {
+                contactsList.innerHTML = '<div style="text-align: center; padding: 40px; color: #a0aec0;">No contacts yet. Click "Add Contact" to get started!</div>';
+                return;
+            }
+
+            contactsList.innerHTML = contacts.map(contact => `
+                <div class="card contact-card">
+                    <div class="avatar">${getInitials(contact.name)}</div>
+                    <div class="contact-info">
+                        <div class="contact-company">${contact.company || 'No Company'}</div>
+                        <div class="contact-name">${contact.name} • ${contact.account_number || 'N/A'}</div>
+                        <div class="contact-meta">
+                            <span>${getTimeAgo(contact.updated_at)}</span>
+                            <span>•</span>
+                            <span class="edited-badge">
+                                ${contact.updated_by_name || 'User'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load Activities
+        async function loadActivities() {
+            const activitiesList = document.getElementById('activitiesList');
+            activitiesList.innerHTML = '<div style="text-align: center; padding: 20px;">Loading...</div>';
+
+            try {
+                const q = window.firebaseModules.query(
+                    window.firebaseModules.collection(window.db, 'activities'),
+                    window.firebaseModules.where('team_id', '==', currentUserData.team_id),
+                    window.firebaseModules.orderBy('created_at', 'desc')
+                );
+
+                window.firebaseModules.onSnapshot(q, (snapshot) => {
+                    allActivities = [];
+                    snapshot.forEach(doc => {
+                        allActivities.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderActivities(allActivities);
+                });
+            } catch (error) {
+                activitiesList.innerHTML = '<div style="text-align: center; padding: 20px; color: #f56565;">Error loading activities: ' + error.message + '</div>';
+            }
+        }
+
+        function renderActivities(activities) {
+            const activitiesList = document.getElementById('activitiesList');
+            
+            if (activities.length === 0) {
+                activitiesList.innerHTML = '<div style="text-align: center; padding: 40px; color: #a0aec0;">No activities yet. Click "Log Activity" to get started!</div>';
+                return;
+            }
+
+            activitiesList.innerHTML = activities.map(activity => `
+                <div class="activity-card">
+                    <div class="activity-header">
+                        <div class="activity-icon ${activity.type}">${getActivityIcon(activity.type)}</div>
+                        <div class="activity-title">${getActivityTypeLabel(activity.type)}</div>
+                        <div class="activity-time">${getTimeAgo(activity.created_at)}</div>
+                    </div>
+                    <div class="activity-content">${activity.notes}</div>
+                    <div class="activity-footer">
+                        <span class="edited-badge">${activity.logged_by_name || 'User'}</span>
+                        <span>•</span>
+                        <span>${activity.company_name || 'No Company'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Modal Functions
+        function openAddContact() {
+            document.getElementById('addContactModal').classList.add('active');
+        }
+
+        function openLogActivity() {
+            // Populate contact dropdown
+            const select = document.getElementById('activityContact');
+            select.innerHTML = '<option value="">Select contact...</option>' + 
+                allContacts.map(c => `<option value="${c.id}">${c.name} - ${c.company}</option>`).join('');
+            
+            document.getElementById('logActivityModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function selectActivityType(element, type) {
+            document.querySelectorAll('.activity-type-btn').forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedActivityType = type;
+        }
+
+        // Save Contact
+        async function saveContact() {
+            const name = document.getElementById('contactName').value;
+            const phone = document.getElementById('contactPhone').value;
+            const accountNumber = document.getElementById('contactAccount').value;
+            const company = document.getElementById('contactCompany').value;
+            const title = document.getElementById('contactTitle').value;
+            const email = document.getElementById('contactEmail').value;
+
+            if (!name || !phone) {
+                alert('Name and Phone are required!');
+                return;
+            }
+
+            try {
+                await window.firebaseModules.addDoc(window.firebaseModules.collection(window.db, 'contacts'), {
+                    name,
+                    phone,
+                    account_number: accountNumber,
+                    company,
+                    title,
+                    email,
+                    owner_id: currentUser.uid,
+                    team_id: currentUserData.team_id,
+                    created_by: currentUser.uid,
+                    created_at: window.firebaseModules.serverTimestamp(),
+                    updated_by: currentUser.uid,
+                    updated_at: window.firebaseModules.serverTimestamp(),
+                    updated_by_name: currentUserData.name,
+                    is_favorite: false
+                });
+
+                closeModal('addContactModal');
+                // Clear form
+                document.getElementById('contactName').value = '';
+                document.getElementById('contactPhone').value = '';
+                document.getElementById('contactAccount').value = '';
+                document.getElementById('contactCompany').value = '';
+                document.getElementById('contactTitle').value = '';
+                document.getElementById('contactEmail').value = '';
+                
+                alert('Contact saved successfully!');
+            } catch (error) {
+                alert('Error saving contact: ' + error.message);
+            }
+        }
+
+        // Save Activity
+        async function saveActivity() {
+            const contactId = document.getElementById('activityContact').value;
+            const notes = document.getElementById('activityNotes').value;
+
+            if (!contactId || !notes) {
+                alert('Contact and Notes are required!');
+                return;
+            }
+
+            const selectedContact = allContacts.find(c => c.id === contactId);
+
+            try {
+                await window.firebaseModules.addDoc(window.firebaseModules.collection(window.db, 'activities'), {
+                    contact_id: contactId,
+                    contact_name: selectedContact.name,
+                    company_name: selectedContact.company,
+                    type: selectedActivityType,
+                    notes,
+                    logged_by: currentUser.uid,
+                    logged_by_name: currentUserData.name,
+                    team_id: currentUserData.team_id,
+                    created_at: window.firebaseModules.serverTimestamp()
+                });
+
+                closeModal('logActivityModal');
+                document.getElementById('activityNotes').value = '';
+                
+                alert('Activity logged successfully!');
+            } catch (error) {
+                alert('Error logging activity: ' + error.message);
+            }
+        }
+
+        // Helper Functions
+        function getInitials(name) {
+            return name?.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) || '?';
+        }
+
+        function getTimeAgo(timestamp) {
+            if (!timestamp) return 'Just now';
+            const now = new Date();
+            const then = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            const diff = Math.floor((now - then) / 1000);
+
+            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+            if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+            return `${Math.floor(diff / 604800)}w ago`;
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                call_in: '📞',
+                call_out: '📞',
+                meeting: '📅',
+                email: '✉️',
+                message: '💬'
+            };
+            return icons[type] || '📋';
+        }
+
+        function getActivityTypeLabel(type) {
+            const labels = {
+                call_in: translations[currentLanguage].callIn,
+                call_out: translations[currentLanguage].callOut,
+                meeting: translations[currentLanguage].meeting,
+                email: translations[currentLanguage].email,
+                message: translations[currentLanguage].message
+            };
+            return labels[type] || type;
+        }
+
+        function searchContacts(searchTerm) {
+            const filtered = allContacts.filter(contact => 
+                contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                contact.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                contact.account_number?.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            renderContacts(filtered);
+        }
+
+        function searchActivities(searchTerm) {
+            const filtered = allActivities.filter(activity => 
+                activity.notes.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                activity.contact_name.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            renderActivities(filtered);
+        }
+
+        function filterContacts(filter) {
+            document.querySelectorAll('#contactsPanel .filter-chip').forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let filtered = allContacts;
+            if (filter === 'recent') {
+                filtered = allContacts.slice(0, 10);
+            } else if (filter === 'favorites') {
+                filtered = allContacts.filter(c => c.is_favorite);
+            }
+            renderContacts(filtered);
+        }
+
+        function filterActivities(filter) {
+            document.querySelectorAll('#activitiesPanel .filter-chip').forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let filtered = allActivities;
+            if (filter === 'calls') {
+                filtered = allActivities.filter(a => a.type === 'call_in' || a.type === 'call_out');
+            } else if (filter === 'meetings') {
+                filtered = allActivities.filter(a => a.type === 'meeting');
+            }
+            renderActivities(filtered);
+        }
+
+        function showNotifications() {
+            alert('Notifications:\n\n🔔 Sarah updated John Smith contact info (2h ago)\n🔔 Sarah logged a call with John Smith (2h ago)\n🔔 Sarah added phone to Emma Martinez (1d ago)');
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Check auth state on load
+        window.addEventListener('load', () => {
+            window.firebaseModules.onAuthStateChanged(window.auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    // Load user data and show app
+                    window.firebaseModules.getDoc(window.firebaseModules.doc(window.db, 'users', user.uid)).then(doc => {
+                        if (doc.exists()) {
+                            currentUserData = doc.data();
+                            document.getElementById('loginScreen').style.display = 'none';
+                            document.getElementById('mainApp').classList.add('active');
+                            loadContacts();
+                            loadActivities();
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
